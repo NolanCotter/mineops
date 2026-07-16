@@ -24,6 +24,10 @@ class NewServerScreen(ModalScreen[Server | None]):
     #new-actions { height: 3; align: right middle; }
     """
 
+    def __init__(self, workspace: Path) -> None:
+        super().__init__()
+        self.workspace = workspace
+
     def compose(self) -> ComposeResult:
         with Container(id="new-dialog"):
             yield Label("Create a managed server", classes="title")
@@ -57,7 +61,7 @@ class NewServerScreen(ModalScreen[Server | None]):
                 raise ValueError("Choose a listed distribution")
             if memory < 512:
                 raise ValueError("Use at least 512 MB")
-            path = Path.cwd() / "servers" / name
+            path = self.workspace / "servers" / name
             self.dismiss(Server(name, distribution, version, str(path), remote=remote, memory_mb=memory, created_at=datetime.now(UTC).isoformat()))
         except ValueError as exc:
             self.notify(str(exc), severity="error")
@@ -196,7 +200,7 @@ class MineOps(App[None]):
             self.select_server(self.servers[event.option_index])
 
     def action_new_server(self) -> None:
-        self.push_screen(NewServerScreen(), self.create_server)
+        self.push_screen(NewServerScreen(self.store.workspace), self.create_server)
 
     def create_server(self, server: Server | None) -> None:
         if not server:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from .models import Server
@@ -8,7 +9,9 @@ from .models import Server
 
 class ServerStore:
     def __init__(self, workspace: Path | None = None) -> None:
-        self.workspace = workspace or Path.cwd()
+        # Keeping state outside the source checkout makes the same build usable
+        # locally, over SSH, and in a long-lived server/container volume.
+        self.workspace = workspace or Path(os.environ.get("MINEOPS_HOME", Path.cwd()))
         self.path = self.workspace / ".mineops" / "servers.json"
 
     def list(self) -> list[Server]:

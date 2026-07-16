@@ -25,7 +25,7 @@ The first screen lets you create a server. For a runnable local server, select a
 
 ## Notes
 
-MineOps keeps its registry in `.mineops/servers.json` in the current directory. Server files live in `servers/` by default. The application deliberately creates recovery points before destructive update operations; it never removes a server without confirmation.
+MineOps keeps its registry in `.mineops/servers.json` in the current directory. Server files live in `servers/` by default. Set `MINEOPS_HOME` to keep this operational state in a fixed server directory. The application deliberately creates recovery points before destructive update operations; it never removes a server without confirmation.
 
 Remote actions use your existing `ssh` command and SSH configuration. Java downloads and distribution metadata use the public Paper, Purpur, Fabric, Forge, NeoForge, and Mojang APIs where available.
 
@@ -35,3 +35,28 @@ Remote actions use your existing `ssh` command and SSH configuration. Java downl
 pip install -e '.[dev]'
 pytest
 ```
+
+## Run on a Linux server
+
+MineOps is an interactive terminal application, designed to run in an SSH session or terminal multiplexer on the host that stores server data. Use a dedicated persistent location rather than a deployment checkout:
+
+```bash
+sudo useradd --system --create-home minecraft
+sudo mkdir -p /srv/mineops
+sudo chown minecraft:minecraft /srv/mineops
+sudo -u minecraft env MINEOPS_HOME=/srv/mineops mineops
+```
+
+To access it remotely, SSH with a TTY:
+
+```bash
+ssh -t minecraft@your-host 'MINEOPS_HOME=/srv/mineops mineops'
+```
+
+For a containerized terminal session, build and run the included Compose definition:
+
+```bash
+docker compose run --rm mineops
+```
+
+The named Docker volume persists MineOps state and server files. The **Deploy & Remote** tab can also write the `systemd` unit used to operate an installed Minecraft server after exporting it to the target host.

@@ -1,0 +1,13 @@
+services:
+  mineops:
+    build: .
+    image: mineops:latest
+    environment:
+      MINEOPS_HOME: /data
+    volumes:
+      - mineops-data:/data
+    stdin_open: true
+    tty: true
+
+volumes:
+  mineops-data:

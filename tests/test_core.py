@@ -22,3 +22,8 @@ def test_store_round_trip(tmp_path: Path) -> None:
     server = Server("test", "paper", "1.21.4", str(tmp_path / "servers" / "test"))
     store.upsert(server)
     assert store.list()[0].name == "test"
+
+
+def test_store_uses_server_workspace_environment(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("MINEOPS_HOME", str(tmp_path / "mineops-data"))
+    assert ServerStore().workspace == tmp_path / "mineops-data"
